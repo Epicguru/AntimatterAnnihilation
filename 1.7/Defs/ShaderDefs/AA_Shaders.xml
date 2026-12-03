@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Antimatter Annihilation effect shaders. Sources are in 1.7/Shaders/AntimatterAnnihilation. -->
+  <!-- All of them draw on top of the map (no depth test), like the Unity versions they replace. -->
+
+  <!-- Scrolling energy beam (reactor and railgun beams). -->
+  <ShaderDef>
+    <defName>AA_Beam</defName>
+    <shaderProgram>
+      <vertexShaderFileName>AA_Unlit.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>AA_Beam.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Alpha</blendMode>
+      <depthTest>false</depthTest>
+      <depthWrite>false</depthWrite>
+      <cullMode>Back</cullMode>
+      <renderQueue>4001</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Repeat</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- Rippling beam that the MEG-umin fires into the sky. -->
+  <ShaderDef>
+    <defName>AA_SkyBeam</defName>
+    <shaderProgram>
+      <vertexShaderFileName>AA_SkyBeam.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>AA_SkyBeam.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Alpha</blendMode>
+      <depthTest>false</depthTest>
+      <depthWrite>false</depthWrite>
+      <cullMode>Back</cullMode>
+      <renderQueue>4001</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Repeat</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- Swirling reactor energy ball. -->
+  <ShaderDef>
+    <defName>AA_Sphere</defName>
+    <shaderProgram>
+      <vertexShaderFileName>AA_Unlit.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>AA_Sphere.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Alpha</blendMode>
+      <depthTest>false</depthTest>
+      <depthWrite>false</depthWrite>
+      <cullMode>Back</cullMode>
+      <renderQueue>4001</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Repeat</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- Pulsing radial falloff (explosion flash, MEG-umin mote). -->
+  <ShaderDef>
+    <defName>AA_Falloff</defName>
+    <shaderProgram>
+      <vertexShaderFileName>AA_Unlit.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>AA_Falloff.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Alpha</blendMode>
+      <depthTest>false</depthTest>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3999</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+  <!-- Vertex coloured particles, trails and sprites. -->
+  <ShaderDef>
+    <defName>AA_Particle</defName>
+    <shaderProgram>
+      <vertexShaderFileName>AA_Unlit.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>AA_Particle.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <blendMode>Alpha</blendMode>
+      <depthTest>false</depthTest>
+      <depthWrite>false</depthWrite>
+      <cullMode>None</cullMode>
+      <renderQueue>3999</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+</Defs>

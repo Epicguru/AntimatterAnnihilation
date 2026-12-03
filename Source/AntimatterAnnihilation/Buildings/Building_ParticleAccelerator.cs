@@ -108,7 +108,7 @@ namespace AntimatterAnnihilation.Buildings
             Scribe_Values.Look(ref powerMode, "powerMode", 0);
         }
 
-        public override void Tick()
+        protected override void Tick()
         {
             base.Tick();
 

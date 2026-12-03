@@ -55,7 +55,7 @@ namespace AntimatterAnnihilation.Buildings
 
         private int ticksSinceHasInput;
 
-        public override void Tick()
+        protected override void Tick()
         {
             if (CurrentReactor != null && CurrentReactor.Destroyed)
                 CurrentReactor = null;

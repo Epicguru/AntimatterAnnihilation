@@ -5,25 +5,18 @@ namespace AntimatterAnnihilation.Effects
 {
     public class UpBeam : SpawnedEffect
     {
+        // The beam is tilted towards the top of the screen, as in the old prefab.
+        private static readonly Quaternion beamTilt = new Quaternion(-0.6094535f, 0f, 0f, 0.79282176f);
+
         public int FadeTicks = 25;
         public bool IsActive;
 
-        private Transform goTrs;
-        private Transform beam;
-        private Transform mote;
+        private readonly Vector3 position;
         private int tickTimer;
 
         public UpBeam(Map map, Vector3 pos) : base(map)
         {
-            goTrs = Object.Instantiate(Content.UpBeamPrefab).transform;
-            goTrs.position = pos;
-            goTrs.eulerAngles = new Vector3(90f, 0f, 0f);
-
-            beam = goTrs.Find("Beam");
-            mote = goTrs.Find("Mote");
-
-            SetVisScale(0f);
-            base.AddRenderers(beam);
+            position = pos;
         }
 
         public override void Tick()
@@ -35,14 +28,13 @@ namespace AntimatterAnnihilation.Effects
             else
                 tickTimer--;
             tickTimer = Mathf.Clamp(tickTimer, 0, FadeTicks);
-
-            float p = tickTimer / (float) FadeTicks;
-            SetVisScale(p);
         }
 
-        public void SetVisScale(float p)
+        protected override void Draw()
         {
-            p = Mathf.Clamp01(p);
+            float p = Mathf.Clamp01(tickTimer / (float)FadeTicks);
+            if (p <= 0f)
+                return;
 
             const float BEAM_MAX_HEIGHT = 250f;
             const float BEAM_MAX_WIDTH = 0.5f;
@@ -52,29 +44,12 @@ namespace AntimatterAnnihilation.Effects
             float beamHeight = BEAM_MAX_HEIGHT * p;
             float beamWidth = BEAM_MAX_WIDTH * p;
 
-            mote.localScale = Vector3.one * moteScale;
-            beam.localScale = new Vector3(beamWidth, beamWidth, beamHeight);
-        }
+            var root = Matrix4x4.TRS(position, Quaternion.Euler(90f, 0f, 0f), Vector3.one);
+            var mote = root * Matrix4x4.TRS(new Vector3(0f, 0f, -0.01f), Quaternion.identity, Vector3.one * moteScale);
+            var beam = root * Matrix4x4.TRS(Vector3.zero, beamTilt, new Vector3(beamWidth, beamWidth, beamHeight));
 
-        public override void Show()
-        {
-            goTrs.gameObject.SetActive(true);
-        }
-
-        public override void Hide()
-        {
-            goTrs.gameObject.SetActive(false);
-        }
-
-        public override void Dispose()
-        {
-            if (goTrs == null)
-                return;
-
-            Object.Destroy(goTrs.gameObject);
-            goTrs = null;
-            mote = null;
-            beam = null;
+            EffectDrawer.Draw(EffectAssets.Quad, mote, EffectAssets.UpBeamMote);
+            EffectDrawer.Draw(EffectAssets.SkyBeamCylinder, beam, EffectAssets.SkyBeam);
         }
     }
 }

@@ -229,9 +229,13 @@ namespace AntimatterAnnihilation.Buildings
                 Log.Error("Could not expose data for turret top: turret top is null.");
         }
 		
-		public override bool ClaimableBy(Faction by, StringBuilder reason = null)
+		public override AcceptanceReport ClaimableBy(Faction by)
 		{
-			return base.ClaimableBy(by, reason) && (this.mannableComp == null || this.mannableComp.ManningPawn == null) && (!this.Active || this.mannableComp != null) && (((this.dormantComp == null || this.dormantComp.Awake) && (this.initiatableComp == null || this.initiatableComp.Initiated)) || (this.powerComp != null && !this.powerComp.PowerOn));
+			AcceptanceReport baseReport = base.ClaimableBy(by);
+			if (!baseReport.Accepted)
+				return baseReport;
+
+			return (this.mannableComp == null || this.mannableComp.ManningPawn == null) && (!this.Active || this.mannableComp != null) && (((this.dormantComp == null || this.dormantComp.Awake) && (this.initiatableComp == null || this.initiatableComp.Initiated)) || (this.powerComp != null && !this.powerComp.PowerOn));
 		}
 
         public override void OrderAttack(LocalTargetInfo targ)
@@ -263,7 +267,7 @@ namespace AntimatterAnnihilation.Buildings
 			}
 		}
 
-		public override void Tick()
+		protected override void Tick()
 		{
 			base.Tick();
 

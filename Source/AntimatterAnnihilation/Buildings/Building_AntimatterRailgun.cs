@@ -25,7 +25,7 @@ namespace AntimatterAnnihilation.Buildings
         }
 
         public int CurrentChargeTicks = 0; // Needs to reach CHARGE_TICKS before it can fire. While charging, has particle effects.
-        public RailgunEffectComp Effect { get; private set; }
+        public RailgunEffect Effect { get; private set; }
 
         private int cooldownTicks;
         private Sustainer soundSustainer;
@@ -57,8 +57,7 @@ namespace AntimatterAnnihilation.Buildings
             if (Effect == null)
                 return;
 
-            Effect.Hide(true);
-            Object.Destroy(Effect.gameObject);
+            Effect.Dispose();
             Effect = null;
         }
 
@@ -70,7 +69,7 @@ namespace AntimatterAnnihilation.Buildings
             Scribe_Values.Look(ref cooldownTicks, "railgunCooldownTicks");
         }
 
-        public override void Tick()
+        protected override void Tick()
         {
             base.Tick();
 
@@ -128,7 +127,6 @@ namespace AntimatterAnnihilation.Buildings
                     Effect.Show(start, end);
 
                 Effect.SetParticleRate(GetCurrentParticleRate());
-                Effect.Tick();
 
                 if (shouldFire)
                 {

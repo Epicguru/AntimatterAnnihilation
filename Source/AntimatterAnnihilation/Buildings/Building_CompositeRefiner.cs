@@ -69,7 +69,7 @@ namespace AntimatterAnnihilation.Buildings
 
         private bool lastFrameRunning;
 
-        public override void Tick()
+        protected override void Tick()
         {
             base.Tick();
 
