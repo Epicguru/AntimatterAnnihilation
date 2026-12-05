@@ -1,6 +1,7 @@
 ﻿using AntimatterAnnihilation.AI;
 using HarmonyLib;
 using Verse;
+using RimWorld;
 using Verse.AI;
 
 namespace AntimatterAnnihilation.Patches
@@ -21,6 +22,21 @@ namespace AntimatterAnnihilation.Patches
         {
             if(Settings.EnableCustomPathfinding)
                 AI_AvoidGrid.TryApplyCustomizer(pawn, ref customizer);
+        }
+    }
+
+    /// <summary>
+    /// Pawns only look for a new path when something on their current path changes, such as a cell becoming impassable or dangerous.
+    /// Marking avoided cells (beams) as known danger makes pawns that are already walking through a beam find a new path around it.
+    /// It also stops pawns picking beam cells as places to wander to or stand at.
+    /// </summary>
+    [HarmonyPatch(typeof(PawnUtility), nameof(PawnUtility.KnownDangerAt))]
+    static class Patch_KnownDangerAt
+    {
+        static void Postfix(IntVec3 c, Map map, Pawn forPawn, ref bool __result)
+        {
+            if (!__result && AI_AvoidGrid.IsAvoidedFor(c, map, forPawn))
+                __result = true;
         }
     }
 }
