@@ -227,7 +227,11 @@ namespace AntimatterAnnihilation.Buildings
             Beam.Tick();
 
             if (!IsRunning)
+            {
+                // The beam is off, so there is nothing to avoid.
+                avoidance.Clear();
                 return;
+            }
 
             tick++;
             if (tick % UpdateInterval == 0)

@@ -24,10 +24,34 @@ namespace AntimatterAnnihilation.AI
         /// </summary>
         public const int AVOID_GRID_COST_MULTIPLIER = 8;
 
+        private static AI_AvoidGrid lastGrid;
+
+        public static bool PawnUsesAvoidance(Pawn pawn)
+            => pawn != null && pawn.Spawned && !pawn.Dead && pawn.Faction != null && pawn.Faction.def.canUseAvoidGrid && ShouldFactionAvoid(pawn.Faction);
+
+        /// <summary>
+        /// True if the cell is being avoided (for example, it is in a beam) and the pawn uses the avoidance grid.
+        /// Used to mark the cells as known danger, so that pawns that are already walking a path through a beam will find a new path.
+        /// </summary>
+        public static bool IsAvoidedFor(IntVec3 cell, Map map, Pawn pawn)
+        {
+            if (map == null || !Settings.EnableCustomPathfinding || !PawnUsesAvoidance(pawn) || !cell.InBounds(map))
+                return false;
+
+            var grid = lastGrid;
+            if (grid == null || grid.map != map)
+                lastGrid = grid = map.GetComponent<AI_AvoidGrid>();
+
+            if (grid == null || !grid.HasAnyAvoidance || grid.buffer == null)
+                return false;
+
+            int index = map.cellIndices.CellToIndex(cell);
+            return index < grid.buffer.Length && grid.buffer[index] > 0;
+        }
+
         public static void TryApplyCustomizer(Pawn pawn, ref PathRequest.IPathGridCustomizer customizer)
         {
-            bool shouldApply = pawn != null && pawn.Spawned && !pawn.Dead && pawn.Faction != null && pawn.Faction.def.canUseAvoidGrid && ShouldFactionAvoid(pawn.Faction);
-            if (!shouldApply)
+            if (!PawnUsesAvoidance(pawn))
                 return;
 
             // If another customizer is already in use (vanilla or another mod), leave it alone.
@@ -145,6 +169,8 @@ namespace AntimatterAnnihilation.AI
                 offsetGrid.Dispose();
             buffer = null;
             HasAnyAvoidance = false;
+            if (lastGrid == this)
+                lastGrid = null;
         }
     }
 }

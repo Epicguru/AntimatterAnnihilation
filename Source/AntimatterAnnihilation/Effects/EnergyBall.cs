@@ -22,7 +22,8 @@ namespace AntimatterAnnihilation.Effects
         public EnergyBall(Map map, Vector3 pos, float rot) : base(map)
         {
             position = pos;
-            rotation = Quaternion.Euler(0f, rot, 90f);
+            // The extra half turn around the sphere's pole axis puts the mesh's UV seam on the side facing away from the camera.
+            rotation = Quaternion.Euler(0f, rot, 90f) * Quaternion.Euler(0f, 180f, 0f);
         }
 
         public override void Tick()
