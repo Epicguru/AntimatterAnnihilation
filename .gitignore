@@ -371,3 +371,6 @@ Source/Content/Unity/RimVibes Bundles/Library/
 Source/packages/
 
 Source/Content/Unity/RimVibes Bundles/Temp/
+# RimWorld 1.7 generated asset packs
+Assets.zip
+Assets.zip.*
