@@ -1,11 +1,15 @@
 ﻿using UnityEngine;
 using Verse;
-using Object = UnityEngine.Object;
 
 namespace AntimatterAnnihilation.Effects
 {
     public class EnergyBeam : SpawnedEffect
     {
+        // Small looping jitter, from the old BeamIdle animation (x offsets in the beam's local space).
+        private const float JITTER_PERIOD = 0.16666667f;
+        private static readonly EffectCurve outerJitter = new EffectCurve(0f, 0f, 0.05f, -0.005f, 0.11666667f, 0.008f, 0.16666667f, 0f);
+        private static readonly EffectCurve innerJitter = new EffectCurve(0f, 0f, 0.05f, 0.015f, 0.11666667f, -0.045f, 0.16666667f, 0f);
+
         public Vector3 Position;
         public bool BeamVisible;
         public float Length = 1f;
@@ -17,27 +21,22 @@ namespace AntimatterAnnihilation.Effects
 
         private float currentRadiusScale;
         private float currentLength;
-        private Transform beam;
+        private readonly float outerRadius;
+        private readonly Material innerMat, outerMat;
 
         public EnergyBeam(Map map, Vector3 pos, float rot, bool isInBeam) : base(map)
         {
-            beam = Object.Instantiate(isInBeam ? Content.EnergyBeamInPrefab : Content.EnergyBeamOutPrefab).transform;
-            beam.position = pos;
-            beam.localScale = Vector3.zero;
-            beam.eulerAngles = new Vector3(90f, rot, 0f);
-
             this.Rotation = rot;
             this.Position = pos;
 
-            base.AddRenderers(beam);
+            outerRadius = isInBeam ? 0.4f : 0.5f;
+            innerMat = isInBeam ? EffectAssets.InBeamInner : EffectAssets.OutBeamInner;
+            outerMat = isInBeam ? EffectAssets.InBeamOuter : EffectAssets.OutBeamOuter;
         }
 
         public override void Tick()
         {
             base.Tick();
-
-            if (beam == null)
-                return;
 
             const float DT = 1f / 60f;
 
@@ -78,29 +77,22 @@ namespace AntimatterAnnihilation.Effects
                     }
                 }
             }
-
-            beam.position = Position;
-            beam.eulerAngles = new Vector3(90f, Rotation, 0f);
-            beam.localScale = new Vector3(currentRadiusScale, currentLength, currentRadiusScale);
         }
 
-        public override void Show()
+        protected override void Draw()
         {
-            beam.gameObject.SetActive(true);
-        }
-
-        public override void Hide()
-        {
-            beam.gameObject.SetActive(false);
-        }
-
-        public override void Dispose()
-        {
-            if (beam == null)
+            if (currentRadiusScale <= 0f || currentLength <= 0f)
                 return;
 
-            Object.Destroy(beam.gameObject);
-            beam = null;
+            // Same hierarchy as the old prefab: the beam runs along local +Y from 0 to 1, scaled by length.
+            // The outer cylinder (height 2) is moved up by half and halved; the inner one is 75% as wide.
+            float jt = Time.time % JITTER_PERIOD;
+            var root = Matrix4x4.TRS(Position, Quaternion.Euler(90f, Rotation, 0f), new Vector3(currentRadiusScale, currentLength, currentRadiusScale));
+            var outer = root * Matrix4x4.TRS(new Vector3(outerJitter.Evaluate(jt), 0.5f, 0f), Quaternion.identity, new Vector3(outerRadius, 0.5f, outerRadius));
+            var inner = outer * Matrix4x4.TRS(new Vector3(innerJitter.Evaluate(jt), 0f, 0f), Quaternion.identity, new Vector3(0.75f, 1f, 0.75f));
+
+            EffectDrawer.Draw(EffectAssets.Cylinder, inner, innerMat);
+            EffectDrawer.Draw(EffectAssets.Cylinder, outer, outerMat);
         }
     }
 }

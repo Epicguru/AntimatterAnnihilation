@@ -66,7 +66,7 @@ namespace AntimatterAnnihilation.Attacks
 			fieldInfo2.SetValue(base.GetComp<CompOrbitalBeam>(), a);
 		}
 
-		public override void Tick()
+		protected override void Tick()
 		{
 			base.Tick();
 			if (base.Destroyed)

@@ -44,7 +44,7 @@ namespace AntimatterAnnihilation
         private void PatchAll()
         {
             HarmonyInstance = new Harmony("epicguru.AntimatterAnnihilation");
-            HarmonyInstance.PatchAll();
+            HarmonyInstance.PatchAll(typeof(ModCore).Assembly);
         }
 
         public static void Log(string msg)

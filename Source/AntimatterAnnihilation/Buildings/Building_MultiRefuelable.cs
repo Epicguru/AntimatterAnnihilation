@@ -79,7 +79,7 @@ namespace AntimatterAnnihilation.Buildings
             return null;
         }
 
-        public override void Tick()
+        protected override void Tick()
         {
             base.Tick();
 

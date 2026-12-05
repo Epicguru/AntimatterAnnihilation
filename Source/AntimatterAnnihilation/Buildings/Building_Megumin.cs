@@ -124,7 +124,7 @@ namespace AntimatterAnnihilation.Buildings
         private LocalTargetInfo localTarget = LocalTargetInfo.Invalid;
         private GlobalTargetInfo globalTarget = GlobalTargetInfo.Invalid;
         private Sustainer soundSustainer;
-        private ParticleSystem chargeEffect;
+        private MeguminChargeEffect chargeEffect;
         private Map globalTargetMapLastKnown;
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -142,15 +142,11 @@ namespace AntimatterAnnihilation.Buildings
                 beam.IsActive = false;
             }
 
-            if(chargeEffect == null)
-            {
-                chargeEffect = Object.Instantiate(Content.MeguminChargePrefab).GetComponent<ParticleSystem>();
-                chargeEffect.transform.position = this.TrueCenter() + new Vector3(0f, 0f, 1.1f);
-                chargeEffect.transform.eulerAngles = new Vector3(90f, 0f, 0f);
-            }
+            if (chargeEffect == null && EffectAssets.Loaded)
+                chargeEffect = new MeguminChargeEffect(map, this.TrueCenter() + new Vector3(0f, 0f, 1.1f));
 
             if (!IsPoweringUp)
-                chargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                chargeEffect?.StopAndClear();
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
@@ -316,12 +312,8 @@ namespace AntimatterAnnihilation.Buildings
             beam?.Dispose();
             beam = null;
             soundSustainer?.End();
-            if (chargeEffect != null)
-            {
-                chargeEffect.Stop();
-                UnityEngine.Object.Destroy(chargeEffect.gameObject);
-                chargeEffect = null;
-            }
+            chargeEffect?.Dispose();
+            chargeEffect = null;
         }
 
         private void StartAttackSequence(GlobalTargetInfo global, LocalTargetInfo local)
@@ -369,7 +361,7 @@ namespace AntimatterAnnihilation.Buildings
             soundSustainer = AADefOf.LaserStrike_AA.TrySpawnSustainer(info);
 
             // Do particle effects.
-            chargeEffect?.Play(true);
+            chargeEffect?.Play();
 
             // Enable glow start.
             CompGlower?.ReceiveCompSignal("PowerTurnedOn");
@@ -426,7 +418,7 @@ namespace AntimatterAnnihilation.Buildings
             }
             
 
-            chargeEffect?.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            chargeEffect?.StopEmitting();
 
             // Put on cooldown.
             CooldownTicks = COOLDOWN_TICKS;
@@ -533,7 +525,7 @@ namespace AntimatterAnnihilation.Buildings
             this.MakeGun();
         }
 
-        public override void Tick()
+        protected override void Tick()
         {
             base.Tick();
 
@@ -610,21 +602,13 @@ namespace AntimatterAnnihilation.Buildings
                 this.GunComp?.verbTracker?.VerbsTick();
             }
 
-            if(this.chargeEffect != null)
+            // The charge particles are only drawn while this map is visible, see EffectDrawer.
+            if (chargeEffect != null && chargeEffect.IsEmitting != IsPoweringUp)
             {
-                bool isActive = chargeEffect.gameObject.activeSelf;
-                bool isRightMap = Find.CurrentMap == this.Map;
-                bool shouldBeActive = isRightMap && IsPoweringUp;
-                //ModCore.Log($"Change effect active: {chargeEffect.gameObject.activeSelf}, Map: {this.Map}, CurrentMap: {Find.CurrentMap}");
-
-                if (isActive != shouldBeActive)
-                {
-                    chargeEffect.gameObject.SetActive(shouldBeActive);
-                    if (shouldBeActive)
-                        chargeEffect.Play();
-                    else
-                        chargeEffect.Stop(true, isRightMap ? ParticleSystemStopBehavior.StopEmitting : ParticleSystemStopBehavior.StopEmittingAndClear);
-                }
+                if (IsPoweringUp)
+                    chargeEffect.Play();
+                else
+                    chargeEffect.StopEmitting();
             }
         }
 
